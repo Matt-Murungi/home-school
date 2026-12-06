@@ -77,6 +77,12 @@ class DemoApi implements DemoGateway {
         'timeout',
         'The service did not answer. Try again.',
       );
+    } on HttpException {
+      throw const DemoApiException(
+        0,
+        'offline',
+        'The connection was interrupted. Try again.',
+      );
     }
     if (res.statusCode >= 200 && res.statusCode < 300) return res.body;
     final err = res.body['error'];

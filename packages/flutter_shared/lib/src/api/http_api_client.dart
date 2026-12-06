@@ -22,6 +22,12 @@ class HttpApiClient implements ApiClient {
   Future<ApiResponse> send(ApiRequest request) async {
     final uri = Uri.parse('$baseUrl${request.path}');
     final req = await _client.openUrl(request.method, uri).timeout(timeout);
+    // A demo/local server may close an idle keep-alive connection before the next
+    // request (Uvicorn's default is 5 s). The OTP flow pauses between requesting and
+    // entering a code, so reusing that connection fails with
+    // "Connection closed before full header was received". One connection per request
+    // is cheap here and avoids a stale socket; HTTPS production can revisit this.
+    req.persistentConnection = false;
     req.headers
       ..set(HttpHeaders.acceptHeader, 'application/json')
       ..set(HttpHeaders.contentTypeHeader, 'application/json');
