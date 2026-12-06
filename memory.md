@@ -112,6 +112,18 @@ Suggested order: E00 decisions (D01–D03, D05; D04, D06 later/owner) → E01 fo
 
 ## Ticket log
 
+### Demo · Connected Home School journey (6 Dec 2026)
+**Status:** merged (demo slice); R01 #149 remains open for staging/nightly and deferred workflows.
+**PRs:** #203 `R01 · Local connected-demo environment and seed` (eb5df2c), #205 `S01 · Connected demo journey API` (d7bc641), #206 `R01 · Connected demo app surfaces and rehearsal` (5412890).
+**What was built:** dev-only `HS_DEMO_DB` SQLite repository, `make demo-reset` seed (one published Ugandan P5 catalogue version, one parent, two verified teachers, one ops admin, zero-price plan), demo phone/admin auth with verifiable principals; parent child+consent+home+slot+active demo enrolment; admin direct assignment with reason/audit/conflict; lesson check-in/geofence/adult-present/check-out/confirm; idempotent log + progress; manual cover + timed handover + read receipt. Admin pages (matching, sessions/cover, audit), parent app screens and teacher app screens run on the same records.
+**Runbook:** `docs/demo/README.md`; evidence `docs/demo/rehearsal.md`. Reset: `make demo-reset`; core: `make demo-core`; admin: `make demo-admin`; headless: `make demo-rehearse`.
+**Tests:** core 3312 passed; shared 272; parent 12; teacher 11; admin 316; appwrite 404; root scripts 195; `make lint` 11 ok/2 skipped/0 failed; `make test` 13 ok; clock matrix (demo journey) OK at both quick clocks. Clean checkout at 5412890 reseeded and passed all six milestones.
+**Demo-only choices:** local SQLite instead of a writable Appwrite project; demo OTP `123456` and admin demo password (dev only, refused outside `HS_ENV=dev`); one-lesson scheduling instead of S01 recurring generation; `demo_cover`/`demo_handover_read` local tables; progress keeps highest mastery. No billing/payouts/matching automation/live notifications/recruitment/full safeguarding.
+**Verified:** parent added child; admin assigned teacher A with audit; lesson completed with parent confirmation; log persisted and progress visible; admin covered follow-up with teacher B and handover opened/read. Persistence survived a core restart and app restart; reset/rehearsal ran twice.
+**Not verified:** hosted Appwrite/staging, iOS/macOS, live SMS/email/FCM, payments/payouts, admin MFA; real-device camera/GPS.
+**Open scope:** S02 full week/list schedules, L02 offline drafts/queue, L01 edit window/deadline metrics, W02 offline/mock-location handling, W03 auto-confirm, S04 automatic substitute offers, L05 offline cache, R01 staging E2E/nightly gates.
+
+
 ### D01 · Admin dashboard framework (#21)
 - Status: **merged** (PR #156, squash commit 62e766b; issue #21 closed)
 - Review: in a clean worktree `npm ci`, `npx tsc --noEmit`, `npm run lint`, `npm run build` all pass. Timing/seed scripts not re-run (read-only rule); recorded numbers checked against script logic and pager code (5,000 cap handled). Form validation, Kampala UTC+3 handling, server-only API key, no secrets tracked (`.env.local` ignored): OK.
@@ -1723,3 +1735,4 @@ Status: **ready-for-review** (branch `c03-retention`, commit message starts `C03
 - 2026-11-25: H09 reviewed, PR #189 merged, blocked-foundation-merged.
 - 2026-11-25: $01 built, ready-for-review (branch s01-ledger, 97be29d).
 - 2026-11-26: M05 built, ready-for-review (branch m05-permissions).
+- 2026-12-06: Connected demo delivered and rehearsed (PRs #203, #205, #206, main 5412890). Local SQLite demo; three surfaces share records; six milestones passed twice and from a clean worktree. R01 #149 remains open for staging/nightly and deferred workflows.
