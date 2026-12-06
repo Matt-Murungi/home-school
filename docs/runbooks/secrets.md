@@ -21,6 +21,7 @@ Rotate each server secret on its interval (table below). Put a calendar reminder
 | `CARD_GATEWAY_SECRET_KEY` | core-service | platform-owner | 180 d | payment-credential | yes | Card gateway secret key (provider TBD, see memory.md questions). Production: charge and refund cards. |
 | `CARD_GATEWAY_WEBHOOK_SECRET` | core-service | platform-owner | 180 d | webhook-secret | yes | Forge payment-confirmed webhooks if leaked (provider TBD). Production: mark unpaid plans as paid. |
 | `CODEMAGIC_SECURE_VARIABLES` | codemagic (owner-blocked) | platform-owner | 180 d | signing-credential | yes | Group of per-environment Codemagic variables holding signing material and store API keys (public client keys are not secret). Leak lets an attacker build and publish as us. |
+| `DEMO_ADMIN_PASSWORD` | core-service | platform-owner | 365 d | local-demo-reset | no | Password for the fictional local demo admin account only. It grants opsadmin on the local SQLite demo store; it is not accepted by any deployed environment. |
 | `FCM_SERVICE_ACCOUNT_JSON` | core-service | platform-owner | 180 d | service-account | yes | Send push notifications to any device registered in one environment's Firebase project (phishing risk), no data read. |
 | `FLY_API_TOKEN` | ci-deploy | platform-owner | 90 d | fly-token | yes | Deploy and read secrets of one Fly app. Must be an app-scoped deploy token, never an org token. Production token sits in the protected production environment. |
 | `GOOGLE_MAPS_SERVER_KEY` | core-service | platform-owner | 180 d | provider-key | yes | Run Routes/Distance Matrix on our bill. Restrict by API and, where possible, by IP; budget alert on. |
@@ -127,6 +128,14 @@ Used by: `JOB_TICK_SECRET` (core-service), `JOB_TICK_SECRET` (job-tick-function)
 2. Set it on the core service first (`fly secrets import -a <fly-app>` with `JOB_TICK_SECRET=<value>` on stdin), then on the job-tick function variable in the same environment's Appwrite project, then redeploy the function. F04 has no previous-secret mechanism, so rotation is NOT overlapping: ticks signed with the old value are rejected from the moment the core service has the new value until the function has it. Ticks are idempotent (ADR 0002) and retried on the next tick, so there is no data loss; expect at most a gap of one tick. Accepting a previous value during rotation is an F04 follow-up (docs/ops/secrets.md).
 3. Verify: the next tick appears in the job-run log with status ok, and the uptime heartbeat (`HS_HEARTBEAT_URL`) is received.
 4. Record the rotation in the log; there is no previous value to unset.
+
+### Procedure `local-demo-reset`
+
+Used by: `DEMO_ADMIN_PASSWORD` (core-service)
+
+1. Delete .demo/home-school.sqlite3 (make demo-reset).
+2. Seed the demo accounts and reference catalogue again.
+3. Sign in to the admin dashboard with the documented demo credentials.
 
 ### Procedure `otp-pepper`
 

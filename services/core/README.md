@@ -18,6 +18,10 @@ Endpoints: `GET /health` (also `/healthz`, liveness: version + git SHA), `GET /r
 
 `HS_ENV` = `dev` (default) | `staging` | `production`. In staging and production the service refuses to start unless `APPWRITE_ENDPOINT` (https, not localhost), `APPWRITE_PROJECT_ID`, `APPWRITE_API_KEY` (not a placeholder, at least 32 chars) and `APPWRITE_DATABASE_ID` are set, and `HS_DEBUG` is off in production. Errors name the variable, never the value. Also required in staging/production: `JOB_TICK_SECRET` (at least 32 chars, shared with the `job-tick` function; never logged). Optional: `JOB_ALERT_AFTER_FAILURES` (default 3), `APPWRITE_CONNECT_TIMEOUT_S` (3.05), `APPWRITE_READ_TIMEOUT_S` (10), `LOG_LEVEL`, `APP_VERSION`, `GIT_SHA`. Every Appwrite SDK call carries these timeouts (`install_request_timeout`). Outside dev the service refuses to fall back to the in-memory repository. Error reporting (F08): `SENTRY_DSN` (https; empty disables reporting; never set in tests). Events are scrubbed of personal data and tagged with `request_id`, environment and release; see `docs/ops/`. See `.env.example` (empty values only; never commit a real `.env`).
 
+## Local connected demo (dev only)
+
+`HS_DEMO_DB=<path>` selects a local SQLite repository instead of Appwrite (`hs_core.repository.SqliteRepository`). It survives a restart, keeps the same repository/query contract as the in-memory fake, and is refused outside `HS_ENV=dev`. `python -m hs_core.demo.seed --db <path>` seeds the fictional demo cast, one published Ugandan primary catalogue version and a zero-price demo plan; `make demo-reset` recreates it. Demo sign-in is `POST /v1/demo/auth/{request,login,admin}` with opaque bearer tokens verified by `hs_core.demo.auth.DemoTokenVerifier`. Production still uses Appwrite phone OTP and admin MFA; see `docs/demo/README.md`.
+
 ## Test command
 
 `uv run pytest -q` and `uv run ruff check . && uv run ruff format --check .` (from this directory), or `make test` / `make lint` from the repo root. Tests are offline: fake repository, fake token verifier, mocked Appwrite SDK.

@@ -16,3 +16,6 @@ build/
 
 # F02: per-environment project ids (the example file is committed)
 appwrite/environments.json
+
+# Local connected demo (SQLite store, logs, pid files)
+.demo/
