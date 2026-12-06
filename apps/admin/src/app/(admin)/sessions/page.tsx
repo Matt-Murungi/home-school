@@ -23,9 +23,9 @@ type Session = {
 type Overview = { children: Child[]; teachers: Teacher[]; sessions: Session[] };
 type SP = { ok?: string; error?: string };
 
-function oneHourLater(kampala: string): string {
+function shiftKampala(kampala: string, minutes: number): string {
   const d = new Date(`${kampala}:00+03:00`);
-  d.setUTCHours(d.getUTCHours() + 1);
+  d.setUTCMinutes(d.getUTCMinutes() + minutes);
   return utcToKampalaInput(d.toISOString());
 }
 
@@ -134,7 +134,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
                         <input
                           type="datetime-local"
                           name="cover_from"
-                          defaultValue={start}
+                          defaultValue={shiftKampala(start, -24 * 60)}
                           required
                         />
                       </label>
@@ -143,7 +143,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
                         <input
                           type="datetime-local"
                           name="cover_to"
-                          defaultValue={oneHourLater(start)}
+                          defaultValue={shiftKampala(start, 60)}
                           required
                         />
                       </label>
