@@ -2,7 +2,7 @@
 # planned packages and missing tools are skipped with a message (HS_STRICT=1 makes missing tools fail).
 PY ?= python3
 
-.PHONY: help setup test lint layout secrets pylint hooks tools
+.PHONY: help setup test lint layout secrets pylint hooks tools demo-reset demo-core demo-admin
 
 help:
 	@echo "make setup    install package dependencies a clean checkout needs (npm ci in apps/admin)"
@@ -13,6 +13,9 @@ help:
 	@echo "make pylint    ruff check + format --check on scripts (skips if ruff/uvx missing)"
 	@echo "make hooks    install pre-commit hooks (needs pre-commit)"
 	@echo "make tools    show which tools are installed"
+	@echo "make demo-reset  recreate the local SQLite demo store and seed accounts (docs/demo/README.md)"
+	@echo "make demo-core   run the core service against .demo/home-school.sqlite3 on :8787"
+	@echo "make demo-admin  run the admin dashboard against the local demo core on :3000"
 	@echo "Env: HS_SKIP=id,id skips package ids; HS_STRICT=1 fails when a tool is missing (CI)."
 
 setup:
@@ -41,3 +44,17 @@ hooks:
 tools:
 	@for t in python3 make git uv node npm flutter dart pre-commit gitleaks; do \
 	  if command -v $$t >/dev/null 2>&1; then echo "ok       $$t"; else echo "missing  $$t"; fi; done
+
+DEMO_DB ?= $(CURDIR)/.demo/home-school.sqlite3
+
+demo-reset:
+	@mkdir -p $(dir $(DEMO_DB))
+	@rm -f $(DEMO_DB) $(DEMO_DB)-wal $(DEMO_DB)-shm
+	@cd services/core && PYTHONPATH=src HS_ENV=dev uv run python -m hs_core.demo.seed --db $(DEMO_DB)
+
+demo-core:
+	@mkdir -p $(dir $(DEMO_DB))
+	@cd services/core && PYTHONPATH=src HS_ENV=dev HS_DEMO_DB=$(DEMO_DB) uv run uvicorn --factory hs_core.main:app_factory --host 127.0.0.1 --port 8787
+
+demo-admin:
+	@cd apps/admin && ADMIN_ENV=local ADMIN_DEMO=1 CORE_API_URL=http://127.0.0.1:8787 npm run dev

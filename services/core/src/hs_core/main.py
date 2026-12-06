@@ -97,6 +97,11 @@ def create_app(
     app.state.verifier = verifier or AppwriteJwtVerifier(
         settings.appwrite_endpoint, settings.appwrite_project_id
     )
+    if settings.hs_demo_db and verifier is None:
+        from .demo.auth import DemoTokenVerifier
+
+        app.state.verifier = DemoTokenVerifier(raw_repository)
+    app.state.demo_mode = bool(settings.hs_demo_db)
     app.state.runner = runner or Runner(
         app.state.repository,
         JOBS,
@@ -150,6 +155,10 @@ def create_app(
     app.include_router(audit_events_router)
     app.include_router(catalogue_router)
     app.include_router(roles_router)
+    if settings.hs_demo_db:
+        from .demo.auth import router as demo_auth_router
+
+        app.include_router(demo_auth_router)
 
     @app.middleware("http")
     async def request_context(request: Request, call_next):

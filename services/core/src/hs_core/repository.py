@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import copy
 import json
+import sqlite3
 import threading
+from pathlib import Path
 from typing import Any, Protocol
 
 from .settings import ConfigError, Settings
@@ -136,6 +138,98 @@ class InMemoryRepository:
                 raise NotFound(f"{table}/{row_id}")
 
 
+class SqliteRepository:
+    """Demo-only local repository: the same rows and query dialect as `InMemoryRepository`, kept
+    in one SQLite file so the connected demo survives a restart.
+
+    This is not the production store (Appwrite, ADR 0012). It exists because a demo environment
+    must be reproducible without a writable hosted project. Rows are JSON documents: schema
+    enforcement belongs to `appwrite/schema_build.py`, and the demo never creates its own tables
+    on the live project.
+    """
+
+    def __init__(self, path: str | Path) -> None:
+        self._path = str(path)
+        Path(self._path).parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.RLock()
+        with self._connect() as conn:
+            conn.execute(
+                "CREATE TABLE IF NOT EXISTS rows ("
+                "table_name TEXT NOT NULL, row_id TEXT NOT NULL, body TEXT NOT NULL,"
+                "PRIMARY KEY (table_name, row_id))"
+            )
+
+    def _connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self._path, timeout=10)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA busy_timeout=10000")
+        return conn
+
+    def ping(self) -> None:
+        with self._connect() as conn:
+            conn.execute("SELECT 1").fetchone()
+
+    def get(self, table, row_id):
+        with self._lock, self._connect() as conn:
+            row = conn.execute(
+                "SELECT body FROM rows WHERE table_name = ? AND row_id = ?", (table, row_id)
+            ).fetchone()
+        if row is None:
+            raise NotFound(f"{table}/{row_id}")
+        return json.loads(row["body"])
+
+    def list(self, table, queries=None):
+        with self._lock, self._connect() as conn:
+            rows = [
+                json.loads(r["body"])
+                for r in conn.execute(
+                    "SELECT body FROM rows WHERE table_name = ?", (table,)
+                ).fetchall()
+            ]
+        return _apply_queries(rows, queries)
+
+    def create(self, table, row_id, data, permissions=None):
+        row = {**copy.deepcopy(data), "$id": row_id, "$permissions": permissions or []}
+        with self._lock, self._connect() as conn:
+            try:
+                conn.execute(
+                    "INSERT INTO rows (table_name, row_id, body) VALUES (?, ?, ?)",
+                    (table, row_id, json.dumps(row)),
+                )
+            except sqlite3.IntegrityError:
+                raise Conflict(f"duplicate {table}/{row_id}") from None
+            conn.commit()
+        return copy.deepcopy(row)
+
+    def update(self, table, row_id, data, permissions=None):
+        with self._lock, self._connect() as conn:
+            found = conn.execute(
+                "SELECT body FROM rows WHERE table_name = ? AND row_id = ?", (table, row_id)
+            ).fetchone()
+            if found is None:
+                raise NotFound(f"{table}/{row_id}")
+            row = json.loads(found["body"])
+            row.update(copy.deepcopy(data))
+            if permissions is not None:
+                row["$permissions"] = permissions
+            conn.execute(
+                "UPDATE rows SET body = ? WHERE table_name = ? AND row_id = ?",
+                (json.dumps(row), table, row_id),
+            )
+            conn.commit()
+        return copy.deepcopy(row)
+
+    def delete(self, table, row_id):
+        with self._lock, self._connect() as conn:
+            cur = conn.execute(
+                "DELETE FROM rows WHERE table_name = ? AND row_id = ?", (table, row_id)
+            )
+            conn.commit()
+            if cur.rowcount == 0:
+                raise NotFound(f"{table}/{row_id}")
+
+
 def _plain(obj: Any) -> dict[str, Any]:
     if isinstance(obj, dict):
         return obj
@@ -243,6 +337,11 @@ def install_request_timeout(timeout: tuple[float, float] = (3.05, 10.0)) -> None
 def build_repository(settings: Settings) -> Repository:
     """Real adapter when Appwrite is configured. The in-memory fake is for dev only: outside dev a
     missing configuration is an error, never a silent fallback."""
+    hs_demo_db = getattr(settings, "hs_demo_db", "").strip()
+    if hs_demo_db:
+        if settings.hs_env != "dev":
+            raise ConfigError("HS_DEMO_DB is a local demo store and is refused outside dev")
+        return SqliteRepository(hs_demo_db)
     if settings.appwrite_endpoint and settings.appwrite_api_key.get_secret_value():
         from appwrite.client import Client
 

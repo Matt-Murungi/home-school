@@ -15,6 +15,7 @@ Which variable exists in which environment, what kind it is and where it lives. 
 | `CARD_GATEWAY_SECRET_KEY` | server secret | core-service | fly:homeschool-core-dev (sandbox) | fly:homeschool-core-staging (sandbox) | fly:homeschool-core-prod (live) | fly_secret |
 | `CARD_GATEWAY_WEBHOOK_SECRET` | server secret | core-service | fly:homeschool-core-dev (sandbox) | fly:homeschool-core-staging (sandbox) | fly:homeschool-core-prod (live) | fly_secret |
 | `CODEMAGIC_SECURE_VARIABLES` | server secret | codemagic | - | TBD (owner-blocked) | TBD (owner-blocked) | codemagic_variable |
+| `DEMO_ADMIN_PASSWORD` | server secret | core-service | local-demo-development | - | - | host_env |
 | `FCM_SERVICE_ACCOUNT_JSON` | server secret | core-service | fly:homeschool-core-dev | fly:homeschool-core-staging | fly:homeschool-core-prod | fly_secret |
 | `FLY_API_TOKEN` | server secret | ci-deploy | github-env:development | github-env:staging | github-env:production | github_actions_secret |
 | `GOOGLE_MAPS_SERVER_KEY` | server secret | core-service | fly:homeschool-core-dev | fly:homeschool-core-staging | fly:homeschool-core-prod | fly_secret |
@@ -62,6 +63,7 @@ Which variable exists in which environment, what kind it is and where it lives. 
 | `CORE_SERVICE_URL` | config | job-tick-function | own core service URL | own core service URL | own core service URL | appwrite_function_variable |
 | `GIT_SHA` | config | core-service | set by build | set by build | set by build | fly_env |
 | `HS_DEBUG` | config | core-service | false | false | false | fly_env |
+| `HS_DEMO_DB` | config | core-service | /path/to/.demo/home-school.sqlite3 | - | - | host_env |
 | `HS_ENV` | config | core-service | dev | staging | production | fly_env |
 | `HS_PRODUCTION_ADMIN_URL` | config | ops-uptime | - | - | https base URL of the production admin app (hostname, owner-blocked until it exists) | provider_console |
 | `HS_PRODUCTION_API_URL` | config | ops-uptime | - | - | https base URL of the production core service (hostname, owner-blocked until it exists) | provider_console |

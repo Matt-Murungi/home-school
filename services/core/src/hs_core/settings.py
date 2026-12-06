@@ -74,6 +74,9 @@ class Settings(BaseSettings):
 
     hs_env: Env = "dev"
     hs_debug: bool = False
+    # Local connected-demo store (SQLite). Dev only; the production store is Appwrite (ADR 0012).
+    hs_demo_db: str = ""
+    demo_admin_password: SecretStr = SecretStr("demo-admin")  # demo login only
     log_level: str = "INFO"
     app_version: str = "0.1.0"
     git_sha: str = "unknown"
@@ -202,6 +205,8 @@ class Settings(BaseSettings):
         for name, (lo, hi) in AUDIT_RANGES.items():
             if not lo <= getattr(self, name) <= hi:
                 out.append(f"{name.upper()} must be between {lo} and {hi}")
+        if self.hs_demo_db and self.hs_env != "dev":
+            out.append("HS_DEMO_DB is a local demo store and is refused outside dev")
         if self.hs_env == "dev":
             return out
         for name in REQUIRED_DEPLOYED:
