@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:home_school_shared/home_school_shared.dart';
 import 'package:home_school_parent/app.dart';
 
+import 'fake_demo.dart';
+
 void main() {
   testWidgets('boots to themed welcome screen', (t) async {
     await t.pumpWidget(const ProviderScope(child: ParentApp()));
@@ -36,12 +38,13 @@ void main() {
             authServiceProvider.overrideWithValue(
               FakeAuthService()..signInAs(['parent']),
             ),
+            demoGatewayProvider.overrideWithValue(FakeDemoGateway()),
           ],
           child: const ParentApp(initialLocation: '/home'),
         ),
       );
       await t.pumpAndSettle();
-      expect(find.text('Home will appear here.'), findsOneWidget);
+      expect(find.text('Add your child'), findsOneWidget);
     },
   );
 
@@ -54,12 +57,13 @@ void main() {
           authServiceProvider.overrideWithValue(
             FakeAuthService()..signInAs(['parent']),
           ),
+          demoGatewayProvider.overrideWithValue(FakeDemoGateway()),
         ],
         child: const ParentApp(),
       ),
     );
     await t.pumpAndSettle();
-    expect(find.text('Home will appear here.'), findsOneWidget);
+    expect(find.text('Add your child'), findsOneWidget);
     expect(find.text('Welcome to Home School'), findsNothing);
   });
 
@@ -75,7 +79,7 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(find.text('This is the parent app'), findsOneWidget);
-      expect(find.text('Home will appear here.'), findsNothing);
+      expect(find.text('Add your child'), findsNothing);
       await t.tap(find.text('Sign out'));
       await t.pumpAndSettle();
       expect(find.text('Welcome to Home School'), findsOneWidget);
@@ -90,7 +94,7 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(find.text('Enter your phone number'), findsOneWidget);
-    expect(find.text('Home will appear here.'), findsNothing);
+    expect(find.text('Add your child'), findsNothing);
   });
 
   testWidgets('130% font on a small phone does not overflow', (t) async {

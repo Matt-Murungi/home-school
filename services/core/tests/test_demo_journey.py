@@ -41,8 +41,8 @@ def world(tmp_path):
     app = create_app(
         settings=Settings(_env_file=None, hs_env="dev", hs_demo_db=str(tmp_path / "demo.sqlite3")),
         repository=repo,
+        demo_clock=clock,
     )
-    app.state.demo_clock = clock
     client = TestClient(app)
 
     def token(phone: str, app_name: str) -> str:
@@ -73,6 +73,7 @@ def world(tmp_path):
         "teacher_b": teacher_b,
         "admin": admin,
         "add_child": lambda **kw: add_child(client, parent, **kw),
+        "login": token,
     }
 
 
@@ -449,6 +450,7 @@ def test_substitute_gets_a_timed_handover_from_the_first_lesson(world):
     handover_id = r.json()["handover_id"]
     assert r.json()["session"]["teacher"]["id"] == "u_teacher_ben"
     assert r.json()["session"]["is_substitute"] is True
+    assert r.json()["session"]["handover_available"] is True
 
     # before the cover window the substitute cannot open it
     early = world["client"].get(
@@ -457,6 +459,12 @@ def test_substitute_gets_a_timed_handover_from_the_first_lesson(world):
     assert early.status_code == 403
 
     world["clock"].now = datetime(2026, 12, 13, 9, 0, tzinfo=UTC)
+    world["teacher_b"] = {
+        "Authorization": f"Bearer {world['login'](DEMO_PHONE_TEACHER_BEN, 'teacher')}"
+    }
+    world["teacher_a"] = {
+        "Authorization": f"Bearer {world['login'](DEMO_PHONE_TEACHER_AMA, 'teacher')}"
+    }
     h = world["client"].get(f"/v1/demo/sessions/{follow_id}/handover", headers=world["teacher_b"])
     assert h.status_code == 200, h.text
     snap = h.json()

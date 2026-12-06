@@ -219,3 +219,41 @@ textarea {
     gap: 4px;
   }
 }
+
+/* Local connected demo */
+.panel {
+  border: 1px solid var(--line, #d8e0dc);
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px 0;
+}
+.panel h2 {
+  margin-top: 0;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 560px;
+}
+.stack label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.muted {
+  color: var(--muted);
+}
+.notice {
+  background: #e7f5ec;
+  border: 1px solid #a9d5b7;
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+.lesson {
+  border-top: 1px solid var(--line, #d8e0dc);
+  padding: 12px 0;
+}
+.lesson h3 {
+  margin: 0 0 6px;
+}

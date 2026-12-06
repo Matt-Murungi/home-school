@@ -80,6 +80,11 @@ export async function POST(req: NextRequest) {
       );
       return res;
     }
+    if (r.status === "ok") {
+      const res = back(req, next);
+      res.cookies.set(SESSION_COOKIE, r.secret, cookieOptions(SESSION_SECONDS));
+      return res;
+    }
     return back(req, "/login");
   }
 

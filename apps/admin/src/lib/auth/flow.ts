@@ -28,6 +28,14 @@ export async function signIn(
       pendingSession: { secret, challengeId, factor: state.factor },
     };
   }
+  if (auth.passwordOnly) {
+    const admin = adminFromState(state);
+    if (!admin) {
+      await auth.deleteSession(secret);
+      return { status: "error", message: "This account is not an admin." };
+    }
+    return { status: "ok", secret, admin };
+  }
   await auth.deleteSession(secret);
   return {
     status: "error",

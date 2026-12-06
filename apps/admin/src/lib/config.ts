@@ -9,6 +9,8 @@ export type AdminConfig = {
   coreApiUrl: string;
   /** Staging/production, or any production build (even with a Local or missing label). */
   deployed: boolean;
+  /** Local connected demo: sign in against the demo core, no Appwrite or MFA. */
+  demo: boolean;
 };
 
 /** Unknown or missing ADMIN_ENV maps to "Local", never to Production. */
@@ -33,5 +35,6 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     databaseId: env.APPWRITE_DATABASE_ID || "main",
     coreApiUrl: (env.CORE_API_URL ?? "").trim(),
     deployed: envLabel !== "Local" || productionBuild,
+    demo: env.ADMIN_DEMO === "1" && !productionBuild,
   };
 }

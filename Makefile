@@ -2,7 +2,7 @@
 # planned packages and missing tools are skipped with a message (HS_STRICT=1 makes missing tools fail).
 PY ?= python3
 
-.PHONY: help setup test lint layout secrets pylint hooks tools demo-reset demo-core demo-admin
+.PHONY: help setup test lint layout secrets pylint hooks tools demo-reset demo-core demo-admin demo-rehearse
 
 help:
 	@echo "make setup    install package dependencies a clean checkout needs (npm ci in apps/admin)"
@@ -15,6 +15,7 @@ help:
 	@echo "make tools    show which tools are installed"
 	@echo "make demo-reset  recreate the local SQLite demo store and seed accounts (docs/demo/README.md)"
 	@echo "make demo-core   run the core service against .demo/home-school.sqlite3 on :8787"
+	@echo "make demo-rehearse  run the headless five-step journey against a running demo core"
 	@echo "make demo-admin  run the admin dashboard against the local demo core on :3000"
 	@echo "Env: HS_SKIP=id,id skips package ids; HS_STRICT=1 fails when a tool is missing (CI)."
 
@@ -58,3 +59,6 @@ demo-core:
 
 demo-admin:
 	@cd apps/admin && ADMIN_ENV=local ADMIN_DEMO=1 CORE_API_URL=http://127.0.0.1:8787 npm run dev
+
+demo-rehearse:
+	@python3 scripts/demo_rehearsal.py --base-url http://127.0.0.1:8787
