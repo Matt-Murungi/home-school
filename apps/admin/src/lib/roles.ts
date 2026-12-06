@@ -27,6 +27,9 @@ export function canAccessPath(pathname: string, roles: readonly AdminRole[]): bo
  */
 const API_ROUTES: readonly { href: string; roles: readonly AdminRole[] }[] = [
   { href: "/api/search", roles: ["opsadmin", "curator", "safeguardinglead"] },
+  { href: "/api/demo/assign", roles: ["opsadmin"] },
+  { href: "/api/demo/cover", roles: ["opsadmin"] },
+  { href: "/api/demo/follow-up", roles: ["opsadmin"] },
 ];
 
 function matches(href: string, pathname: string): boolean {

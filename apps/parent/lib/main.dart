@@ -16,17 +16,25 @@ import 'app.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final config = AppConfig.fromEnvironment();
-  final client = Client()
-    ..setEndpoint(config.endpoint)
-    ..setProject(config.projectId);
-  final auth = AppwriteAuthService(
-    client,
-    otp: CoreOtpApi(
-      HttpApiClient(config.coreUrl),
-      role: AppRole.parent,
-      platform: Platform.operatingSystem,
-    ),
-  );
+  final AuthService auth;
+  final DemoApi? demoApi;
+  if (config.demo) {
+    demoApi = DemoApi(config.coreUrl);
+    auth = DemoAuthService(demoApi, AppRole.parent);
+  } else {
+    demoApi = null;
+    final client = Client()
+      ..setEndpoint(config.endpoint)
+      ..setProject(config.projectId);
+    auth = AppwriteAuthService(
+      client,
+      otp: CoreOtpApi(
+        HttpApiClient(config.coreUrl),
+        role: AppRole.parent,
+        platform: Platform.operatingSystem,
+      ),
+    );
+  }
   // The guarded router restores (and extends) the stored session behind a splash
   // screen and picks the screen from the account's roles (A03): no protected
   // screen is built before the role is known, so no start location is chosen here.
@@ -37,6 +45,7 @@ Future<void> main() async {
         appConfigProvider.overrideWithValue(config),
         authServiceProvider.overrideWithValue(auth),
         offlineQueueProvider.overrideWithValue(OfflineQueue(db)),
+        if (demoApi != null) demoGatewayProvider.overrideWithValue(demoApi),
       ],
       child: const ParentApp(),
     ),

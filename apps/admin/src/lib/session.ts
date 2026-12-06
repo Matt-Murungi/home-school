@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { SESSION_COOKIE } from "./access";
 import { AppwriteAuthProvider } from "./auth/appwrite";
+import { DemoAuthProvider } from "./auth/demo";
 import { loadConfig } from "./config";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -38,7 +39,8 @@ export function pendingKey(): string {
 }
 
 export function authProvider() {
-  return new AppwriteAuthProvider(loadConfig());
+  const cfg = loadConfig();
+  return cfg.demo ? new DemoAuthProvider(cfg) : new AppwriteAuthProvider(cfg);
 }
 
 /** Validates the cookie against Appwrite as that admin (setSession). Null if missing/expired/no MFA/not an admin. */

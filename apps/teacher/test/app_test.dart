@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:home_school_shared/home_school_shared.dart';
 import 'package:home_school_teacher/app.dart';
 
+import 'fake_demo.dart';
+
 void main() {
   testWidgets('boots to themed welcome screen', (t) async {
     await t.pumpWidget(const ProviderScope(child: TeacherApp()));
@@ -38,12 +40,18 @@ void main() {
             authServiceProvider.overrideWithValue(
               FakeAuthService()..signInAs(['teacher']),
             ),
+            demoGatewayProvider.overrideWithValue(FakeDemoGateway()),
           ],
           child: const TeacherApp(initialLocation: '/today'),
         ),
       );
       await t.pumpAndSettle();
-      expect(find.text('Today will appear here.'), findsOneWidget);
+      expect(
+        find.text(
+          'No lessons assigned yet. An admin assigns a tutor in Matching.',
+        ),
+        findsOneWidget,
+      );
     },
   );
 
@@ -56,12 +64,18 @@ void main() {
           authServiceProvider.overrideWithValue(
             FakeAuthService()..signInAs(['teacher']),
           ),
+          demoGatewayProvider.overrideWithValue(FakeDemoGateway()),
         ],
         child: const TeacherApp(),
       ),
     );
     await t.pumpAndSettle();
-    expect(find.text('Today will appear here.'), findsOneWidget);
+    expect(
+      find.text(
+        'No lessons assigned yet. An admin assigns a tutor in Matching.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Welcome to Home School'), findsNothing);
   });
 
@@ -77,7 +91,12 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(find.text('This is the teacher app'), findsOneWidget);
-      expect(find.text('Today will appear here.'), findsNothing);
+      expect(
+        find.text(
+          'No lessons assigned yet. An admin assigns a tutor in Matching.',
+        ),
+        findsNothing,
+      );
       await t.tap(find.text('Sign out'));
       await t.pumpAndSettle();
       expect(find.text('Welcome to Home School'), findsOneWidget);
@@ -92,7 +111,12 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(find.text('Enter your phone number'), findsOneWidget);
-    expect(find.text('Today will appear here.'), findsNothing);
+    expect(
+      find.text(
+        'No lessons assigned yet. An admin assigns a tutor in Matching.',
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('130% font on a small phone does not overflow', (t) async {

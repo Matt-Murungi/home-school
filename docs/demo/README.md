@@ -11,8 +11,8 @@ credentials that are not available for this milestone.
 |---|---|---|
 | Core service (shared records) | `make demo-core` | http://127.0.0.1:8787 |
 | Admin dashboard | `make demo-admin` | http://127.0.0.1:3000 |
-| Parent app | `cd apps/parent && flutter run --dart-define=HS_CORE_URL=http://127.0.0.1:8787` | device/emulator |
-| Teacher app | `cd apps/teacher && flutter run --dart-define=HS_CORE_URL=http://127.0.0.1:8787` | device/emulator |
+| Parent app | `cd apps/parent && flutter run --dart-define=HS_CORE_URL=http://127.0.0.1:8787 --dart-define=HS_DEMO=1` | device/emulator |
+| Teacher app | `cd apps/teacher && flutter run --dart-define=HS_CORE_URL=http://127.0.0.1:8787 --dart-define=HS_DEMO=1` | device/emulator |
 
 The store lives at `.demo/home-school.sqlite3` (git-ignored). Restarting the core service keeps
 everything; `make demo-reset` deletes the store and reseeds the reference data.
@@ -39,6 +39,18 @@ The code is fixed in the local demo only. Appwrite phone OTP and admin MFA remai
 paths. The seeded teachers are verified, and the demo child's enrolment is labelled **DEMO — no
 payment** (a zero-price plan; no ledger, invoice or payout row is written).
 
+## Automated rehearsal
+
+With the core running and a fresh reset:
+
+```sh
+make demo-rehearse
+```
+
+It signs in as each role through the product API and checks the six milestones: child added,
+teacher assigned (with audit), lesson completed, learning logged, progress visible, substitute
+handover received. Run `make demo-reset` first because the demo has one fictional child per reset.
+
 ## What is seeded
 
 - One published Ugandan Primary curriculum version (`P5`), with English, Mathematics and Science
@@ -48,6 +60,12 @@ payment** (a zero-price plan; no ledger, invoice or payout row is written).
 
 Children, lessons, logs, progress and handovers are **not** seeded: they are created through the
 product during the rehearsal.
+
+## Persistence
+
+The SQLite file survives a core restart; refresh the apps or admin page to reload the same
+records. To prove it: stop `make demo-core`, start it again, and refresh. The admin overview and
+both app lists still show the lesson, log and handover.
 
 ## Reset while signed in
 

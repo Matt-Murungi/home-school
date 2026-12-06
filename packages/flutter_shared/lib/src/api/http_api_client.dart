@@ -25,6 +25,9 @@ class HttpApiClient implements ApiClient {
     req.headers
       ..set(HttpHeaders.acceptHeader, 'application/json')
       ..set(HttpHeaders.contentTypeHeader, 'application/json');
+    for (final h in request.headers.entries) {
+      req.headers.set(h.key, h.value);
+    }
     if (request.body != null) req.write(jsonEncode(request.body));
     final res = await req.close().timeout(timeout);
     final text = await res.transform(utf8.decoder).join().timeout(timeout);

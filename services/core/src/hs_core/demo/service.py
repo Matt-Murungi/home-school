@@ -252,7 +252,7 @@ class DemoService:
             "check_out_at": session.get("check_out_at"),
             "confirmed_at": session.get("confirmed_at"),
             "log": self._log_out(log) if log else None,
-            "handover_available": bool(cover and log),
+            "handover_available": bool(cover and self._handover(session["$id"])),
         }
         if include_parent_docs and home:
             out["home"] = {
@@ -1073,7 +1073,7 @@ class DemoService:
             "last_log_at": last.get("submitted_at") if last else None,
             "summary": (
                 f"{child.get('name')} ({child.get('class_level')}). "
-                f"Focus next on {focus}. Homework: {homework or 'none recorded'}."
+                f"Focus next on {focus}. Homework: {homework.rstrip('.') or 'none recorded'}."
             ),
         }
 

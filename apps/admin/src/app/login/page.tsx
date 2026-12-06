@@ -12,6 +12,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <main className="login">
       <EnvBadge label={loadConfig().envLabel} />
       <h1>{mfa ? "Enter your authentication code" : "Admin sign in"}</h1>
+      {loadConfig().demo && !mfa && (
+        <p className="muted">
+          Local demo: admin@demo.home-school.test / demo-admin (no MFA).
+        </p>
+      )}
       {sp.expired && <p role="status">Your session timed out. Sign in again.</p>}
       {sp.error && (
         <p role="alert" className="field-error">

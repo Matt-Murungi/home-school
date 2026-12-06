@@ -66,6 +66,7 @@ def create_app(
     user_directory=None,
     role_service=None,
     trust_proxy_ip: bool | None = None,
+    demo_clock=None,
 ) -> FastAPI:
     settings = settings or load_settings()
     app = FastAPI(
@@ -100,8 +101,9 @@ def create_app(
     if settings.hs_demo_db and verifier is None:
         from .demo.auth import DemoTokenVerifier
 
-        app.state.verifier = DemoTokenVerifier(raw_repository)
+        app.state.verifier = DemoTokenVerifier(raw_repository, clock=demo_clock)
     app.state.demo_mode = bool(settings.hs_demo_db)
+    app.state.demo_clock = demo_clock
     app.state.runner = runner or Runner(
         app.state.repository,
         JOBS,
