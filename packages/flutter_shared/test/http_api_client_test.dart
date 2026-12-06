@@ -8,6 +8,7 @@ void main() {
   late HttpServer server;
   late HttpApiClient client;
   final seen = <String>[];
+  final keepAlive = <bool>[];
 
   setUp(() async {
     seen.clear();
@@ -15,6 +16,7 @@ void main() {
     server.listen((req) async {
       final body = await utf8.decoder.bind(req).join();
       seen.add('${req.method} ${req.uri.path} $body');
+      keepAlive.add(req.persistentConnection);
       if (req.uri.path == '/ok') {
         req.response
           ..statusCode = 200
@@ -48,6 +50,7 @@ void main() {
     expect(r.statusCode, 200);
     expect(r.body['hello'], 'world');
     expect(seen.single, 'POST /ok {"a":1}');
+    expect(keepAlive.single, isFalse, reason: 'one connection per request');
   });
 
   test('error statuses are returned, not thrown', () async {
@@ -61,6 +64,18 @@ void main() {
     expect(r.statusCode, 502);
     expect(r.body, isEmpty);
   });
+
+  test(
+    'a second request works after the server closed an idle keep-alive socket',
+    () async {
+      server.idleTimeout = const Duration(seconds: 1);
+      await client.send(const ApiRequest('POST', '/ok'));
+      await Future<void>.delayed(const Duration(seconds: 2));
+      final r = await client.send(const ApiRequest('POST', '/ok'));
+      expect(r.statusCode, 200);
+      expect(seen, hasLength(2));
+    },
+  );
 
   test(
     'an unreachable host throws SocketException (mapped to offline)',
