@@ -156,9 +156,11 @@ def create_app(
     app.include_router(catalogue_router)
     app.include_router(roles_router)
     if settings.hs_demo_db:
+        from .demo.api import router as demo_router
         from .demo.auth import router as demo_auth_router
 
         app.include_router(demo_auth_router)
+        app.include_router(demo_router)
 
     @app.middleware("http")
     async def request_context(request: Request, call_next):
