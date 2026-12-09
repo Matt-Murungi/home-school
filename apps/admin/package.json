@@ -12,9 +12,9 @@
   },
   "dependencies": {
     "next": "15.5.29",
-    "node-appwrite": "^32.0.0",
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
+    "node-appwrite": "^32.6.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "server-only": "^0.0.1"
   },
   "devDependencies": {
@@ -29,7 +29,7 @@
     "eslint": "^9",
     "eslint-config-next": "15.5.29",
     "jsdom": "^25",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "typescript": "^5",
     "vitest": "^2"
   }
