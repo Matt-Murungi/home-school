@@ -1,5 +1,5 @@
 # Build from services/core:  docker build -t hs-core --build-arg GIT_SHA=$(git rev-parse --short HEAD) .
-FROM python:3.12-slim AS builder
+FROM python:3.13-slim AS builder
 COPY --from=ghcr.io/astral-sh/uv:0.5 /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 WORKDIR /app
@@ -7,7 +7,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY src ./src
 
-FROM python:3.12-slim AS runtime
+FROM python:3.13-slim AS runtime
 ARG GIT_SHA=unknown
 ARG APP_VERSION=0.1.0
 ENV PATH="/app/.venv/bin:$PATH" PYTHONPATH=/app/src PYTHONUNBUFFERED=1 \
